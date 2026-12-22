@@ -10,12 +10,17 @@ public static class Theme
 {
     public static void Apply(Application app)
     {
-        var (hue, saturation) = Accent();
         var light = Registry.GetValue(
             @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
             "AppsUseLightTheme", 1) is int and not 0;
+        Fill(app.Resources, light);
+    }
+
+    public static void Fill(ResourceDictionary target, bool light)
+    {
+        var (hue, saturation) = Accent();
         var strong = saturation * 0.75;
-        void Set(string key, double sat, double lightTone, double darkTone) => app.Resources[key] =
+        void Set(string key, double sat, double lightTone, double darkTone) => target[key] =
             Brush(Rgb.Tone(hue, sat, light ? lightTone : darkTone));
 
         Set("Back", 0.12, 97, 7);
@@ -28,7 +33,7 @@ public static class Theme
         Set("OnPrimary", strong, 100, 18);
         Set("PrimaryContainer", strong, 89, 28);
         Set("OnPrimaryContainer", strong, 12, 91);
-        app.Resources["Error"] = Brush(Rgb.Parse(light ? "#BA1A1A" : "#FFB4AB"));
+        target["Error"] = Brush(Rgb.Parse(light ? "#BA1A1A" : "#FFB4AB"));
     }
 
     public static SolidColorBrush Brush(Rgb c)

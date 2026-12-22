@@ -66,6 +66,13 @@ internal static class SelfTest
             Check("bedside mode is on", controller.Phase == Phase.Bedside);
             Shot(controller.PrimaryWindow!, "4-bedside");
             await Task.Delay(6500);
+            using (var all = new System.Drawing.Bitmap(Forms.Screen.PrimaryScreen!.Bounds.Width, Forms.Screen.PrimaryScreen.Bounds.Height))
+            {
+                using (var g = System.Drawing.Graphics.FromImage(all)) g.CopyFromScreen(0, 0, 0, 0, all.Size);
+                all.Save(Path.Combine(folder, "6-screen.png"));
+            }
+            foreach (var p in System.Diagnostics.Process.GetProcesses().Where(p => p.MainWindowHandle != 0))
+                log.Add($"info window: {p.ProcessName} \"{p.MainWindowTitle}\"");
             var dark = Middle();
             Check($"bedside screen is black: {dark}", dark is { R: 0, G: 0, B: 0 });
 

@@ -49,6 +49,7 @@ public sealed class LightWindow : Window
         ShowActivated = primary;
         Topmost = true;
         Background = Brushes.Black;
+        Theme.Fill(Resources, light: false); // it's seen in a dark bedroom, whatever Windows uses
         FontFamily = Ui.Font;
         WindowStartupLocation = WindowStartupLocation.Manual;
         RenderOptions.SetBitmapScalingMode(_light, BitmapScalingMode.NearestNeighbor);
