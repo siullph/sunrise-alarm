@@ -109,11 +109,19 @@ internal static class SelfTest
             await Task.Delay(6000);
             Check("test light ends by itself", controller.Phase == Phase.Idle);
 
-            var before = DisplayControl.ColorFilterOn();
+            const string filter = @"HKEY_CURRENT_USER\Software\Microsoft\ColorFiltering";
+            string State() => $"{Microsoft.Win32.Registry.GetValue(filter, "Active", null) ?? "unset"}";
+            log.Add($"info color filter: {State()}");
             DisplayControl.ToggleColorFilter();
             await Task.Delay(1500);
-            log.Add($"info color filter shortcut: {before} -> {DisplayControl.ColorFilterOn()}");
-            if (DisplayControl.ColorFilterOn() != before) DisplayControl.ToggleColorFilter();
+            log.Add($"info after AtBroker: {State()}");
+            Microsoft.Win32.Registry.SetValue(filter, "HotkeyEnabled", 1);
+            Native.PressColorFilterShortcut();
+            await Task.Delay(1500);
+            log.Add($"info after Win+Ctrl+C: {State()}");
+            Native.PressColorFilterShortcut();
+            await Task.Delay(1500);
+            log.Add($"info after Win+Ctrl+C again: {State()}");
         }
         catch (Exception e)
         {

@@ -31,6 +31,10 @@ jobs:
       - name: Walk the real app through a sunrise
         shell: pwsh
         run: |
+          # A fresh runner shows Windows' first sign-in privacy page over everything.
+          Get-Process WWAHost, CloudExperienceHost*, WebExperienceHost*, UserOOBEBroker -ErrorAction Ignore |
+            ForEach-Object { Write-Output "closing $($_.Name)"; Stop-Process $_ -Force }
+          Start-Sleep 3
           $p = Start-Process out/SunriseAlarm.exe "--selftest selftest" -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Output "timed out" }
           if (Test-Path selftest/result.txt) { Get-Content selftest/result.txt }
