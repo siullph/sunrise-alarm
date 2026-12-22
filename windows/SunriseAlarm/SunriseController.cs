@@ -68,6 +68,7 @@ public sealed class SunriseController(Settings settings)
         _lastFrame = 0;
         Enter(Phase.Light);
         Display.ClearFilters();
+        _phaseStarted = Environment.TickCount64;
         foreach (var w in _windows) w.ShowLight(_surface);
         CompositionTarget.Rendering -= Frame;
         CompositionTarget.Rendering += Frame;
@@ -76,7 +77,11 @@ public sealed class SunriseController(Settings settings)
     /// <summary>The person moved the mouse, touched the screen or pressed a key.</summary>
     public void Touched()
     {
-        if (Phase == Phase.Light && _fadeOut == null) _fadeOut = DateTime.Now;
+        if (Phase == Phase.Light)
+        {
+            // The first moment is skipped: switching off grayscale presses keys of its own.
+            if (Environment.TickCount64 - _phaseStarted > 700) _fadeOut ??= DateTime.Now;
+        }
         else if (Phase is Phase.Bedside or Phase.Snoozed)
             foreach (var w in _windows) w.ShowHint(Phase == Phase.Bedside ? BedsideText() : SnoozeText());
     }

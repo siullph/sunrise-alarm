@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.IO;
 using System.Management;
 using Microsoft.Win32;
 using SunriseAlarm.Core;
@@ -153,24 +151,19 @@ public sealed class DisplayControl(Settings settings)
     internal static bool ColorFilterOn() =>
         Registry.GetValue(@"HKEY_CURRENT_USER\" + ColorFilterKey, "Active", 0) is 1;
 
-    /// <summary>Runs what the Win+Ctrl+C shortcut runs; writing the registry alone has no effect.</summary>
+    /// <summary>
+    /// Presses the Win+Ctrl+C shortcut and waits for it to work; writing the registry alone
+    /// has no effect.
+    /// </summary>
     internal static void ToggleColorFilter()
     {
         // The shortcut does nothing while it is switched off in Settings, so allow it for a moment.
         const string path = @"HKEY_CURRENT_USER\" + ColorFilterKey, allowed = "HotkeyEnabled";
-        var before = Registry.GetValue(path, allowed, null) as int? ?? 0;
-        try
-        {
-            if (before != 1) Registry.SetValue(path, allowed, 1);
-            using var p = Process.Start(new ProcessStartInfo(
-                Path.Combine(Environment.SystemDirectory, "AtBroker.exe"),
-                "/colorfiltershortcut /resettransferkeys") { UseShellExecute = false });
-            p?.WaitForExit(2000);
-        }
-        catch (System.ComponentModel.Win32Exception e) { App.Log(e); }
-        finally
-        {
-            if (before != 1) Registry.SetValue(path, allowed, before);
-        }
+        var hotkey = Registry.GetValue(path, allowed, null) as int? ?? 0;
+        var was = ColorFilterOn();
+        if (hotkey != 1) Registry.SetValue(path, allowed, 1);
+        Native.PressColorFilterShortcut();
+        for (var i = 0; i < 40 && ColorFilterOn() == was; i++) Thread.Sleep(50);
+        if (hotkey != 1) Registry.SetValue(path, allowed, hotkey);
     }
 }

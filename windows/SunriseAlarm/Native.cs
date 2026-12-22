@@ -25,9 +25,10 @@ internal static partial class Native
     private static partial void keybd_event(byte key, byte scan, uint flags, nint extra);
 
     /// <summary>Presses Windows + Ctrl + C, the color filter shortcut.</summary>
-    public static void PressColorFilterShortcut()
+    public static void PressColorFilterShortcut() => Press(0x5B, 0x11, 0x43);
+
+    public static void Press(params byte[] keys)
     {
-        byte[] keys = [0x5B, 0x11, 0x43];
         foreach (var k in keys) keybd_event(k, 0, 0, 0);
         foreach (var k in keys.Reverse()) keybd_event(k, 0, 2, 0);
     }

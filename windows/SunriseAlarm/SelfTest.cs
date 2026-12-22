@@ -50,6 +50,8 @@ internal static class SelfTest
                 a.Arm(DateTime.Now);
                 settings.SaveAlarm(a);
             }
+            Native.Press(0x1B); // a fresh CI machine has the Start menu open
+            await Task.Delay(1000);
             main.Show();
             main.Rebuild();
             await Task.Delay(1200);
@@ -71,8 +73,6 @@ internal static class SelfTest
                 using (var g = System.Drawing.Graphics.FromImage(all)) g.CopyFromScreen(0, 0, 0, 0, all.Size);
                 all.Save(Path.Combine(folder, "6-screen.png"));
             }
-            foreach (var p in System.Diagnostics.Process.GetProcesses().Where(p => p.MainWindowHandle != 0))
-                log.Add($"info window: {p.ProcessName} \"{p.MainWindowTitle}\"");
             var dark = Middle();
             Check($"bedside screen is black: {dark}", dark is { R: 0, G: 0, B: 0 });
 
@@ -109,19 +109,16 @@ internal static class SelfTest
             await Task.Delay(6000);
             Check("test light ends by itself", controller.Phase == Phase.Idle);
 
-            const string filter = @"HKEY_CURRENT_USER\Software\Microsoft\ColorFiltering";
-            string State() => $"{Microsoft.Win32.Registry.GetValue(filter, "Active", null) ?? "unset"}";
-            log.Add($"info color filter: {State()}");
             DisplayControl.ToggleColorFilter();
+            Check("grayscale filter can be switched on", DisplayControl.ColorFilterOn());
+            controller.Test(blue, 3);
             await Task.Delay(1500);
-            log.Add($"info after AtBroker: {State()}");
-            Microsoft.Win32.Registry.SetValue(filter, "HotkeyEnabled", 1);
-            Native.PressColorFilterShortcut();
+            Check("light switches grayscale off and keeps running",
+                !DisplayControl.ColorFilterOn() && controller.Phase == Phase.Light);
+            controller.Touched();
             await Task.Delay(1500);
-            log.Add($"info after Win+Ctrl+C: {State()}");
-            Native.PressColorFilterShortcut();
-            await Task.Delay(1500);
-            log.Add($"info after Win+Ctrl+C again: {State()}");
+            Check("grayscale comes back", DisplayControl.ColorFilterOn() && controller.Phase == Phase.Idle);
+            DisplayControl.ToggleColorFilter();
         }
         catch (Exception e)
         {
