@@ -1,0 +1,15 @@
+process Arm64, Microsoft Windows 10.0.26200, backlight False
+ok   bedside mode is on
+ok   bedside screen is black: Color [A=255, R=0, G=0, B=0]
+ok   alarm starts from bedside mode
+ok   one-time alarm switched off
+ok   screen is partly blue: Color [A=255, R=0, G=0, B=141]
+ok   touch leads to the slider
+ok   snoozed
+ok   snooze returns to the slider without light
+ok   dismissed
+ok   test light reaches full white: Color [A=255, R=255, G=255, B=255]
+ok   test light ends by itself
+ok   grayscale filter can be switched on
+ok   light switches grayscale off and keeps running
+ok   grayscale comes back

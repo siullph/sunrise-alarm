@@ -1,0 +1,60 @@
+{
+  "Alarms": [
+    {
+      "Id": 1,
+      "Hour": 6,
+      "Minute": 30,
+      "FadeMinutes": 30,
+      "Days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "Enabled": true,
+      "OnceAt": null,
+      "LastFiredWake": "0001-01-01T00:00:00",
+      "Color": "#0000FF"
+    },
+    {
+      "Id": 2,
+      "Hour": 9,
+      "Minute": 0,
+      "FadeMinutes": 45,
+      "Days": [
+        6,
+        0
+      ],
+      "Enabled": true,
+      "OnceAt": null,
+      "LastFiredWake": "0001-01-01T00:00:00",
+      "Color": "#FFFFFF"
+    },
+    {
+      "Id": 3,
+      "Hour": 19,
+      "Minute": 34,
+      "FadeMinutes": 5,
+      "Days": [],
+      "Enabled": false,
+      "OnceAt": "2026-12-21T19:34:00-08:00",
+      "LastFiredWake": "2026-12-21T19:34:00-08:00",
+      "Color": "#0000FF"
+    }
+  ],
+  "Colors": [
+    {
+      "Name": "Pure blue",
+      "Color": "#0000FF"
+    },
+    {
+      "Name": "Candle",
+      "Color": "#FF8400"
+    }
+  ],
+  "NextId": 4,
+  "SavedBrightness": null,
+  "SavedNightLight": false,
+  "SavedColorFilter": false
+}
